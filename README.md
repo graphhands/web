@@ -1,10 +1,22 @@
 # GraphHands
 
-Project page of *GraphHands: Correspondence-Free Hand Retargeting by Aligning Posture Graphs* (under review).
+**Correspondence-Free Hand Retargeting by Aligning Posture Graphs**
 
-The page is static: `index.html` and everything under `static/`. To look at it locally:
+Anonymous authors · Under review
 
-    python3 scripts/serve.py        # http://localhost:8123
+### [Project page with videos →](https://graphhands.github.io/web/)
 
-`scripts/` also holds the scripts that produced the clips and the data behind the two interactive figures. They need
-the original recordings and the research code, which are not part of this repository.
+[![A human hand and a robot hand in three matching postures, joined through their posture graphs](static/images/fig_teaser.png)](https://graphhands.github.io/web/)
+
+GraphHands learns to retarget human hand motion to a robot hand by aligning the posture graphs of the two hands,
+without paired human–robot data. The project page shows 11 dexterous tasks teleoperated with GraphHands next to
+three baselines.
+
+```bibtex
+@misc{graphhands,
+  title  = {GraphHands: Correspondence-Free Hand Retargeting by Aligning Posture Graphs},
+  author = {Anonymous},
+  note   = {Under review},
+  year   = {2026}
+}
+```
