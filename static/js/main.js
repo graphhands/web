@@ -1,0 +1,313 @@
+(() => {
+  'use strict';
+
+  // Clips are looked up by convention, no manifest to edit:
+  //   static/videos/tasks/<NN>_<slug>/<method id>.mp4      e.g. static/videos/tasks/06_carrot_flip/geort.mp4
+  // A clip that is not there yet shows as "coming soon".
+  const VIDEO_ROOT = 'static/videos/tasks';
+
+  const METHODS = [
+    { id: 'graphhands', name: 'GraphHands', ours: true },
+    { id: 'opt_tuned', name: 'Opt-tuned' },
+    { id: 'anyteleop', name: 'AnyTeleop' },
+    { id: 'geort', name: 'GeoRT' },
+  ];
+
+  // ok: success per method, in the order of METHODS (Table "Dexterous tasks in live teleoperation")
+  // corrected: differs from the submitted paper; marked with a dagger that the footnote under the videos explains
+  const TASKS = [
+    { slug: 'finger_touches', name: 'Finger touches', ok: [1, 0, 0, 0] },
+    { slug: 'fists_thumb', name: 'Fists, thumb in and out', ok: [1, 1, 0, 0], corrected: true },
+    { slug: 'thin_lid_hold', name: 'Thin lid hold', ok: [1, 1, 0, 0] },
+    { slug: 'pen_pinch', name: 'Pen pinch', ok: [1, 1, 0, 0] },
+    { slug: 'pen_five_finger_grip', name: 'Pen five-finger grip', ok: [1, 0, 0, 0] },
+    { slug: 'carrot_flip', name: 'Carrot flip', ok: [1, 1, 0, 1] },
+    { slug: 'plastic_ball_spin', name: 'Plastic ball spin', ok: [1, 1, 1, 1] },
+    { slug: 'foam_die_roll', name: 'Foam die roll', ok: [1, 0, 0, 0] },
+    { slug: 'cherry_roll', name: 'Cherry roll', ok: [0, 0, 0, 0] },
+    { slug: 'tennis_ball_spin', name: 'Tennis ball spin', ok: [1, 0, 1, 0] },
+    { slug: 'egg_spin', name: 'Egg spin', ok: [1, 0, 0, 1] },
+  ];
+
+  const SPEEDS = [1, 0.5, 0.25];
+  const isLocal = ['localhost', '127.0.0.1', '', '[::1]'].includes(location.hostname);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const pad = (n) => String(n).padStart(2, '0');
+  const clipPath = (t, m) => `${VIDEO_ROOT}/${pad(t + 1)}_${TASKS[t].slug}/${m.id}.mp4`;
+
+  const list = $('tasklist');
+  const tilesEl = $('tiles');
+  if (!list || !tilesEl) return;
+
+  let current = 0;
+  let wantPlay = !reducedMotion;
+  let inView = false;
+  let speed = 0;
+  let loopTimer = 0;
+
+  // ----- task list (doubles as the results table) -----
+  const head = el('div', 'trow head');
+  head.append(el('span'), el('span', null, 'Task'));
+  METHODS.forEach((m) => {
+    const h = el('span', 'mhead');
+    const s = el('span');
+    const d = el('i', 'dot');
+    d.style.setProperty('--c', `var(--m-${m.id})`);
+    s.append(d, m.name);
+    h.append(s);
+    head.append(h);
+  });
+  list.append(head);
+
+  const rows = TASKS.map((t, i) => {
+    const b = el('button', 'trow');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    const name = el('span', 'name', t.name);
+    if (t.corrected) name.append(el('sup', 'dagger', '†'));
+    b.append(el('span', 'num', i + 1), name);
+    t.ok.forEach((ok, k) => {
+      const mk = el('span', `mark ${ok ? 'ok' : 'no'}`, ok ? '✓' : '×');
+      mk.title = `${METHODS[k].name}: ${ok ? 'success' : 'failure'}`;
+      b.append(mk);
+    });
+    b.addEventListener('click', () => {
+      select(i);
+      if (matchMedia('(max-width: 960px)').matches) document.querySelector('.stage').scrollIntoView({ block: 'start' });
+    });
+    list.append(b);
+    return b;
+  });
+
+  const foot = el('div', 'trow foot');
+  foot.append(el('span'), el('span', null, `Successes of ${TASKS.length}`));
+  METHODS.forEach((_, k) => foot.append(el('span', 'mark', TASKS.reduce((s, t) => s + t.ok[k], 0))));
+  list.append(foot);
+
+  // ----- video tiles -----
+  const tiles = METHODS.map((m) => {
+    const tile = el('figure', `tile${m.ours ? ' ours' : ''}`);
+    const headEl = el('div', 'tile-head');
+    const name = el('span', 'tile-name');
+    const d = el('i', 'dot');
+    d.style.setProperty('--c', `var(--m-${m.id})`);
+    name.append(d, m.name);
+    const badge = el('span', 'badge');
+    headEl.append(name, badge);
+
+    const clip = el('div', 'clip');
+    const video = el('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.setAttribute('aria-label', `${m.name} clip`);
+    const pending = el('div', 'pending');
+    const pendingText = el('span', null, 'Clip coming soon');
+    const pendingPath = el('code');
+    pending.append(pendingText);
+    if (isLocal) pending.append(pendingPath);
+    const full = el('button', 'full', '⤢');
+    full.type = 'button';
+    full.title = 'Full screen';
+    full.setAttribute('aria-label', `${m.name}: full screen`);
+    full.addEventListener('click', () => {
+      if (video.requestFullscreen) video.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    });
+    clip.append(video, pending, full);
+    tile.append(headEl, clip);
+    tilesEl.append(tile);
+
+    video.addEventListener('loadeddata', () => {
+      clip.dataset.state = 'ready';
+      video.playbackRate = SPEEDS[speed];
+      sync();
+    });
+    video.addEventListener('error', () => { clip.dataset.state = 'missing'; });
+    video.addEventListener('ended', onEnded);
+    video.addEventListener('click', () => setPlay(!wantPlay));
+    return { m, clip, video, badge, pendingPath };
+  });
+
+  const ready = () => tiles.filter((t) => t.clip.dataset.state === 'ready').map((t) => t.video);
+
+  function select(i, push = true) {
+    current = (i + TASKS.length) % TASKS.length;
+    const task = TASKS[current];
+    clearTimeout(loopTimer);
+    rows.forEach((r, k) => {
+      r.setAttribute('aria-selected', k === current ? 'true' : 'false');
+      r.tabIndex = k === current ? 0 : -1;
+    });
+    $('task-title').textContent = task.name;
+    tiles.forEach((t, k) => {
+      const ok = task.ok[k];
+      t.badge.className = `badge ${ok ? 'ok' : 'no'}`;
+      t.badge.replaceChildren(el('span', null, ok ? '✓' : '×'), el('span', 'badge-text', ok ? ' Success' : ' Failure'));
+      t.clip.dataset.state = 'loading';
+      const src = clipPath(current, t.m);
+      t.pendingPath.textContent = src;
+      t.video.src = src;
+      t.video.load();
+    });
+    if (push) {
+      const url = new URL(location.href);
+      url.searchParams.set('task', current + 1);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  // Clips of one task can differ in length: each plays through once, then all restart together.
+  function onEnded() {
+    const vs = ready();
+    if (!vs.length || !vs.every((v) => v.ended)) return;
+    clearTimeout(loopTimer);
+    loopTimer = setTimeout(restart, 700);
+  }
+
+  function restart() {
+    clearTimeout(loopTimer);
+    ready().forEach((v) => { v.currentTime = 0; });
+    sync();
+  }
+
+  function sync() {
+    const play = wantPlay && inView;
+    ready().forEach((v) => {
+      if (play && !v.ended) v.play().catch(() => {});
+      else v.pause();
+    });
+  }
+
+  function setPlay(on) {
+    wantPlay = on;
+    const b = $('btn-play');
+    b.textContent = on ? 'Pause' : 'Play';
+    b.setAttribute('aria-pressed', String(on));
+    if (on && ready().length && ready().every((v) => v.ended)) restart();
+    else sync();
+  }
+
+  $('btn-play').addEventListener('click', () => setPlay(!wantPlay));
+  $('btn-restart').addEventListener('click', () => { restart(); if (!wantPlay) setPlay(true); });
+  $('btn-prev').addEventListener('click', () => select(current - 1));
+  $('btn-next').addEventListener('click', () => select(current + 1));
+  $('btn-speed').addEventListener('click', (e) => {
+    speed = (speed + 1) % SPEEDS.length;
+    e.currentTarget.textContent = `${SPEEDS[speed]}×`;
+    tiles.forEach((t) => { t.video.playbackRate = SPEEDS[speed]; });
+  });
+
+  list.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    select(current + step);
+    rows[current].focus();
+  });
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    sync();
+  }, { threshold: 0.25 }).observe(tilesEl);
+
+  setPlay(wantPlay);
+  const fromUrl = parseInt(new URL(location.href).searchParams.get('task'), 10);
+  select(fromUrl >= 1 && fromUrl <= TASKS.length ? fromUrl - 1 : 0, false);
+
+  // ----- hero reel: a few GraphHands clips, one after the other -----
+  // task: index into TASKS; from: where in the clip the reel starts (the task comparison below always plays the
+  // whole clip); secs: how long it stays on screen (to the end of the clip if that comes first)
+  const REEL = [
+    { task: 9, from: 11.6, secs: 8.2 },     // tennis ball: skip the attempts, stop by 20.0 s (the footage loses focus at 20.3 s)
+    { task: 10, from: 5.0, secs: 9 },       // egg: from the last attempt through the turn upright, to the end of the clip
+    { task: 5, secs: 12 },                  // carrot flip: the whole clip
+    { task: 6, secs: 7.5 },
+    { task: 3, secs: 6.2 },
+  ];
+  const reel = $('reel-video');
+  const ticksEl = $('reel-ticks');
+  const reelTask = $('reel-task');
+  if (reel && ticksEl && reelTask) {
+    let at = -1;
+    let reelInView = false;
+    const ticks = REEL.map((r, i) => {
+      const b = el('button');
+      b.type = 'button';
+      b.tabIndex = -1;
+      const track = el('i');
+      const fill = el('b');
+      track.append(fill);
+      b.append(track);
+      b.addEventListener('click', () => show(i));
+      ticksEl.append(b);
+      return { b, fill };
+    });
+
+    const reelSync = () => {
+      if (reelInView && !reducedMotion) reel.play().catch(() => {});
+      else reel.pause();
+    };
+
+    function show(i) {
+      at = (i + REEL.length) % REEL.length;
+      const t = REEL[at].task;
+      ticks.forEach((k, n) => {
+        k.b.classList.toggle('done', n < at);
+        k.fill.style.setProperty('--p', 0);
+      });
+      reelTask.textContent = TASKS[t].name;
+      reelTask.dataset.task = t;
+      reel.classList.add('is-out');
+      const from = REEL[at].from || 0;
+      reel.src = clipPath(t, METHODS[0]) + (from ? `#t=${from}` : '');
+      reel.load();
+    }
+
+    reel.addEventListener('loadeddata', () => { reel.classList.remove('is-out'); reelSync(); });
+    reel.addEventListener('loadedmetadata', () => {
+      const from = REEL[at].from || 0;
+      if (from && reel.currentTime < from - 0.1) reel.currentTime = from;      // where the #t fragment is not honoured
+    });
+    reel.addEventListener('timeupdate', () => {
+      const from = REEL[at].from || 0;
+      const len = Math.min(REEL[at].secs, (reel.duration || from + REEL[at].secs) - from);
+      const t = reel.currentTime - from;
+      ticks[at].fill.style.setProperty('--p', Math.min(1, Math.max(0, t) / len).toFixed(3));
+      if (t >= len) show(at + 1);
+    });
+    reel.addEventListener('ended', () => show(at + 1));
+    reel.addEventListener('error', () => { if (REEL.length > 1) setTimeout(() => show(at + 1), 800); });
+    reelTask.addEventListener('click', () => select(Number(reelTask.dataset.task)));
+
+    new IntersectionObserver(([entry]) => {
+      reelInView = entry.isIntersecting;
+      reelSync();
+    }, { threshold: 0.2 }).observe(reel);
+
+    if (reducedMotion) reel.preload = 'auto';
+    show(0);
+  }
+
+  // ----- BibTeX -----
+  const copy = $('btn-copy');
+  if (copy) {
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('bib-text').textContent);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Select and copy';
+      }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
+    });
+  }
+})();

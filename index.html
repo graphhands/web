@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07090d">
+  <title>GraphHands: Correspondence-Free Hand Retargeting by Aligning Posture Graphs</title>
+  <meta name="description" content="GraphHands learns to retarget human hand motion to a robot hand by aligning the posture graphs of the two hands, without paired human–robot data.">
+  <meta property="og:title" content="GraphHands: Correspondence-Free Hand Retargeting by Aligning Posture Graphs">
+  <meta property="og:description" content="Retargeting learned by aligning the posture graphs of a human and a robot hand, without paired data.">
+  <meta property="og:image" content="static/images/fig_teaser.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='2' y1='0' x2='30' y2='0'%3E%3Cstop offset='0' stop-color='%233d86e6'/%3E%3Cstop offset='0.5' stop-color='%237f6ee0'/%3E%3Cstop offset='1' stop-color='%23ee8530'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 26 4.6 17.2M16 26 9.8 6.8M16 26 15.6 4M16 26 21.4 6.6M16 26 26.8 12' fill='none' stroke='url(%23g)' stroke-width='2.3' stroke-linecap='round'/%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='16' cy='26' r='4.4'/%3E%3Ccircle cx='4.6' cy='17.2' r='3'/%3E%3Ccircle cx='9.8' cy='6.8' r='3'/%3E%3Ccircle cx='15.6' cy='4' r='3'/%3E%3Ccircle cx='21.4' cy='6.6' r='3'/%3E%3Ccircle cx='26.8' cy='12' r='3'/%3E%3C/g%3E%3C/svg%3E">
+  <script>document.documentElement.className = 'js';</script>
+  <link rel="preload" href="static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gh-tri" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="30" y2="0"><stop offset="0" stop-color="#3d86e6"/><stop offset="0.5" stop-color="#7f6ee0"/><stop offset="1" stop-color="#ee8530"/></linearGradient></defs><path d="M16 26 4.6 17.2M16 26 9.8 6.8M16 26 15.6 4M16 26 21.4 6.6M16 26 26.8 12" fill="none" stroke="url(#gh-tri)" stroke-width="1.8" stroke-linecap="round"/><g fill="url(#gh-tri)"><circle cx="16" cy="26" r="3.9"/><circle cx="4.6" cy="17.2" r="2.6"/><circle cx="9.8" cy="6.8" r="2.6"/><circle cx="15.6" cy="4" r="2.6"/><circle cx="21.4" cy="6.6" r="2.6"/><circle cx="26.8" cy="12" r="2.6"/></g></svg><span>GraphHands</span></a>
+    <nav aria-label="Sections">
+      <a href="#videos">Videos</a>
+      <a href="#method">Method</a>
+      <a class="nav-opt" href="#graphs">Graphs</a>
+      <a href="#results">Results</a>
+      <a class="nav-opt" href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+  <div class="nav-progress" aria-hidden="true"><i id="nav-progress"></i></div>
+</header>
+
+<main id="top">
+
+  <section class="hero dark">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1><span>Graph</span>Hands</h1>
+        <p class="subtitle">Correspondence-Free Hand Retargeting by Aligning Posture Graphs</p>
+        <p class="hero-lead">GraphHands learns to retarget human hand motion to a robot hand by aligning the posture graphs of the two hands, without paired human–robot data.</p>
+
+        <!-- TODO authors: replace this line once the paper is de-anonymised, e.g.
+             <p class="authors"><a href="#">First Author</a><sup>1</sup>, <a href="#">Second Author</a><sup>1</sup> <span>·</span> <sup>1</sup>Affiliation</p> -->
+        <p class="authors">Anonymous authors <span>·</span> Under review</p>
+
+        <div class="links">
+          <!-- TODO links: add href and remove aria-disabled / the "soon" tag when available -->
+          <a class="btn btn-primary" href="#videos">Watch the tasks</a>
+          <a class="btn" aria-disabled="true">Paper <span class="soon">soon</span></a>
+          <a class="btn" aria-disabled="true">Code <span class="soon">soon</span></a>
+        </div>
+      </div>
+
+      <figure class="reel">
+        <div class="reel-frame">
+          <video id="reel-video" muted playsinline preload="metadata" aria-label="GraphHands teleoperating the robot hand; the operator's glove is shown in the corner"></video>
+        </div>
+        <div class="reel-ticks" id="reel-ticks" aria-hidden="true"></div>
+        <figcaption class="reel-bar">
+          <span class="reel-tag"><i class="dot" style="--c: var(--m-graphhands)"></i>GraphHands, live teleoperation, 1× speed</span>
+          <a class="reel-task" id="reel-task" href="#videos"></a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap stats" aria-label="Key results">
+    <div class="stat">
+      <div class="stat-value"><span data-count="10">10</span><span class="stat-unit"> / 11</span></div>
+      <div class="stat-label">dexterous tasks completed in live teleoperation</div>
+      <div class="stat-base">Baselines: at most 5</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value"><span data-count="93">93</span><span class="stat-unit"> %</span></div>
+      <div class="stat-label">blind-scored pick-up success on the real robot</div>
+      <div class="stat-base">Baselines: 45–80 %</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value"><span data-count="25">25</span><span class="stat-unit"> ms</span></div>
+      <div class="stat-label">lag behind the operator</div>
+      <div class="stat-base">Baselines: 100–225 ms</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value"><span data-count="0.17">0.17</span><span class="stat-unit"> ms</span></div>
+      <div class="stat-label">per posture on a CPU</div>
+      <div class="stat-base">1.2 M parameters</div>
+    </div>
+    </div>
+  </section>
+
+  <section id="videos" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-label">Videos</p>
+          <h2>Dexterous tasks in live teleoperation</h2>
+        </div>
+        <p class="section-lead">One operator, one MANUS glove, one 17-motor ORCA hand, four retargeters. Pick a task to watch GraphHands next to the three baselines.</p>
+      </div>
+
+      <div class="compare" id="compare">
+        <div class="tasklist" id="tasklist" role="tablist" aria-label="Tasks" aria-orientation="vertical"></div>
+
+        <div class="stage">
+          <div class="stage-head">
+            <h3 id="task-title">Finger touches</h3>
+            <div class="controls">
+              <button type="button" class="ctl" id="btn-prev" aria-label="Previous task" title="Previous task (←)">‹</button>
+              <button type="button" class="ctl" id="btn-next" aria-label="Next task" title="Next task (→)">›</button>
+              <span class="ctl-sep"></span>
+              <button type="button" class="ctl ctl-wide" id="btn-play" aria-pressed="true">Pause</button>
+              <button type="button" class="ctl ctl-wide" id="btn-restart">Restart</button>
+              <button type="button" class="ctl ctl-wide" id="btn-speed" title="Playback speed">1×</button>
+            </div>
+          </div>
+          <div class="tiles" id="tiles"></div>
+          <p class="fineprint">Three attempts per task and retargeter; a task counts as a success if any attempt succeeded. All four retargeters receive the same glove keypoints.</p>
+          <p class="fineprint footnote">† Correction to the submitted paper: in task 2 (fists, thumb in and out) Opt-tuned succeeds and GeoRT fails, as the videos show; the paper lists these two results the other way round. The baselines therefore complete at most 5 tasks, not 4.</p>
+        </div>
+      </div>
+      <noscript><p class="fineprint">Enable JavaScript to browse the task videos.</p></noscript>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+    <div class="sec-head sec-head-top">
+      <div>
+          <p class="sec-label">Method</p>
+          <h2>Two posture graphs, aligned as wholes</h2>
+        </div>
+      <div class="sec-text">
+        <p class="lead">Robot hands learn dexterous skills from teleoperated demonstrations, and every demonstration passes through a <em>retargeter</em> that turns human hand postures into robot commands. Existing retargeters match keypoint geometry between two hands that differ in finger lengths, joint limits and kinematic structure.</p>
+        <p class="lead">GraphHands uses keypoints only where they can be compared directly: within one hand. The postures of each hand form a graph, and <strong>the central idea is that the posture graphs of a human hand and a robot hand have similar topology</strong>, so the two can be aligned as wholes and postures paired through the alignment, without any paired human–robot data.</p>
+        <details class="abstract">
+      <summary>Full abstract</summary>
+      <p>Robot hands learn dexterous skills from teleoperated demonstrations, and every demonstration passes through a retargeter that turns human hand postures into robot commands. Existing retargeters, whether learning-based or not, treat the postures independently and rely mainly on matching keypoint geometry between the two hands, although the hands differ in finger lengths, joint limits and kinematic structure. Keypoints of the same hand, in contrast, can be compared directly. We therefore use them to compare the postures of each hand with each other, connecting those that are similar or follow one another, which gives each hand its own posture graph. Our hypothesis is that the posture graphs of a human hand and a robot hand have similar topology, so that the two graphs can be aligned as wholes and postures paired through the alignment, without any paired human–robot data. GraphHands embeds both graphs with graph attention encoders, aligns them in a shared latent space with a Fused Gromov–Wasserstein transport plan, and distils the result into a network that retargets in under 0.2&nbsp;ms. As training proceeds, neighbouring human and robot nodes come to hold the same kinds of posture: their rank correlation in thumb flexion rises from −0.20 to 0.86. On a real 17-motor tendon-driven hand, against three retargeters based on keypoint geometry, two optimisation-based and one learned, GraphHands has the highest blind-scored pick-up success (93&nbsp;% against 45–80&nbsp;%), completes 10 of 11 dexterous tasks in live teleoperation where the baselines complete at most 5, and follows the operator with the least lag (25&nbsp;ms against 100–225&nbsp;ms).</p>
+    </details>
+      </div>
+    </div>
+
+    <figure class="teaser">
+      <div class="tz" id="teaser" data-src="static/data/teaser/">
+        <div class="tz-grid">
+          <div class="tz-head tz-a-hh"><strong>Human hand</strong><span>recorded with a glove</span></div>
+          <div class="tz-head tz-a-gh"><strong>Human posture graph</strong><span>from the human recordings</span></div>
+          <div class="tz-head tz-a-gr"><strong>Robot posture graph</strong><span>from the robot recordings</span></div>
+          <div class="tz-head tz-a-hr"><strong>Robot hand</strong><span>output of GraphHands</span></div>
+          <div class="tz-aligned" aria-hidden="true"><svg viewBox="0 0 64 10" width="64" height="10"><path d="M6 5h52M6 5l6-3.4v6.8zM58 5l-6-3.4v6.8z" fill="currentColor" stroke="currentColor" stroke-width="1"/></svg><span>aligned</span></div>
+          <div class="tz-box tz-b-hh"></div>
+          <div class="tz-box tz-graph tz-b-gh"></div>
+          <div class="tz-box tz-graph tz-b-gr"></div>
+          <div class="tz-box tz-b-hr"></div>
+          <canvas role="img" aria-label="A human posture graph and a robot posture graph, aligned. Every human posture is joined to its nearest robot posture; the hands at the sides show the pair under the pointer. The buttons below show the pinch, open hand and grasp pairs."></canvas>
+        </div>
+        <div class="tz-foot">
+          <div class="tz-chips" role="group" aria-label="Pairs of the paper's figure"></div>
+          <p class="tz-hint"><span class="tz-hint-mouse">Move over either graph</span><span class="tz-hint-touch">Drag across either graph</span> to see any other pair.</p>
+          <p class="tz-key"><i></i>Finger flexion, lowest to highest within each hand</p>
+        </div>
+        <p class="tz-said visually-hidden" aria-live="polite"></p>
+      </div>
+      <img class="tz-fallback" src="static/images/fig_teaser.png" width="3222" height="1260" loading="lazy"
+           alt="A human posture graph and a robot posture graph, aligned. Three human postures (pinch, open hand, grasp) are joined through matched graph nodes to the robot postures GraphHands produces.">
+      <figcaption>Each hand's own recordings form a graph: points are postures, and lines join similar or consecutive ones. Every human posture is joined to its nearest robot posture in the learned latent space; the robot hand shown is what GraphHands outputs for that human posture.</figcaption>
+    </figure>
+
+    <figure class="pipeline">
+      <div class="scroll-x">
+        <svg viewBox="-115 -172 2025 427" role="img" aria-labelledby="pipe-title" class="pipe-svg">
+          <title id="pipe-title">GraphHands pipeline: human and robot recordings become posture graphs; a graph teacher embeds both in one latent space, linked by a Fused Gromov–Wasserstein plan; the teacher is distilled into frame-level students.</title>
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333"/></marker>
+            <marker id="ah-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f6fc6"/></marker>
+            <marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d9741f"/></marker>
+            <marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#238557"/></marker>
+          </defs>
+
+          <!-- stage frames -->
+          <rect class="p-frame" x="436" y="-124" width="588" height="362" rx="10"/>
+          <text class="p-stage" x="730" y="-138">Stage 1: graph teacher (nodes)</text>
+          <rect class="p-frame" x="1116" y="-90" width="784" height="220" rx="10"/>
+          <text class="p-stage" x="1508" y="-104">Stage 2: frame-level students (deployed, &lt; 0.2 ms)</text>
+          <line class="p-arrow p-thick" x1="1026" y1="0" x2="1112" y2="0" marker-end="url(#ah)"/>
+
+          <!-- recordings -->
+          <rect class="p-box p-h" x="-104" y="-115" width="208" height="80" rx="6"/>
+          <text class="p-t" x="0" y="-82">human recordings</text>
+          <text class="p-t" x="0" y="-53">21 keypoints</text>
+          <rect class="p-box p-r" x="-104" y="35" width="208" height="80" rx="6"/>
+          <text class="p-t" x="0" y="68">robot recordings</text>
+          <text class="p-t" x="0" y="97">17 motor angles</text>
+
+          <!-- posture graphs -->
+          <image href="static/images/fig_pipeline_graph_human.png" x="175" y="-142" width="200" height="135"/>
+          <image href="static/images/fig_pipeline_graph_robot.png" x="175" y="8" width="200" height="135"/>
+          <text class="p-t" x="275" y="172">posture graphs</text>
+          <line class="p-arrow" x1="106" y1="-75" x2="172" y2="-75" marker-end="url(#ah)"/>
+          <line class="p-arrow" x1="106" y1="75" x2="172" y2="75" marker-end="url(#ah)"/>
+          <text class="p-t p-small" x="139" y="64">FK</text>
+
+          <!-- teacher: encoders -->
+          <rect class="p-box p-h" x="452" y="-110" width="150" height="70" rx="6"/>
+          <text class="p-t" x="527" y="-67">GATv2 <tspan class="p-i">E</tspan><tspan class="p-sub" dy="7">H</tspan></text>
+          <rect class="p-box p-r" x="452" y="40" width="150" height="70" rx="6"/>
+          <text class="p-t" x="527" y="83">GATv2 <tspan class="p-i">E</tspan><tspan class="p-sub" dy="7">R</tspan></text>
+          <line class="p-arrow" x1="377" y1="-75" x2="448" y2="-75" marker-end="url(#ah)"/>
+          <line class="p-arrow" x1="377" y1="75" x2="448" y2="75" marker-end="url(#ah)"/>
+
+          <!-- latent -->
+          <rect class="p-box p-z" x="645" y="-67" width="192" height="134" rx="8"/>
+          <image href="static/images/fig_pipeline_latent.png" x="651" y="-61" width="180" height="122"/>
+          <text class="p-t p-zt" x="741" y="-78">latent <tspan class="p-i">Z</tspan></text>
+          <path class="p-arrow p-ah" d="M604 -75 C 625 -75, 622 -30, 642 -18" marker-end="url(#ah-h)"/>
+          <path class="p-arrow p-ar" d="M604 75 C 625 75, 622 30, 642 18" marker-end="url(#ah-r)"/>
+
+          <!-- FGW -->
+          <rect class="p-box p-g" x="581" y="150" width="320" height="76" rx="6"/>
+          <text class="p-t" x="741" y="181">FGW plan <tspan class="p-i">T</tspan> on latents,</text>
+          <text class="p-t" x="741" y="210">re-solved every step</text>
+          <line class="p-arrow p-ag p-dash" x1="741" y1="71" x2="741" y2="146" marker-start="url(#ah-g)" marker-end="url(#ah-g)"/>
+
+          <!-- decoders -->
+          <rect class="p-box p-h" x="880" y="-110" width="130" height="70" rx="6"/>
+          <text class="p-t" x="945" y="-67">MLP <tspan class="p-i">D</tspan><tspan class="p-sub" dy="7">H</tspan></text>
+          <rect class="p-box p-r" x="880" y="40" width="130" height="70" rx="6"/>
+          <text class="p-t" x="945" y="83">MLP <tspan class="p-i">D</tspan><tspan class="p-sub" dy="7">R</tspan></text>
+          <path class="p-arrow p-ah" d="M839 -18 C 858 -30, 856 -75, 876 -75" marker-end="url(#ah-h)"/>
+          <path class="p-arrow p-ar" d="M839 18 C 858 30, 856 75, 876 75" marker-end="url(#ah-r)"/>
+
+          <!-- student -->
+          <rect class="p-box p-h" x="1132" y="-75" width="150" height="70" rx="6"/>
+          <text class="p-t" x="1207" y="-32">keypoints <tspan class="p-i">x</tspan></text>
+          <rect class="p-box p-h" x="1314" y="-75" width="130" height="70" rx="6"/>
+          <text class="p-t" x="1379" y="-32">MLP <tspan class="p-i">Ẽ</tspan><tspan class="p-sub" dy="7">H</tspan></text>
+          <circle class="p-box p-z" cx="1512" cy="-40" r="35"/>
+          <text class="p-t p-i" x="1512" y="-32">z</text>
+          <rect class="p-box p-r" x="1580" y="-75" width="130" height="70" rx="6"/>
+          <text class="p-t" x="1645" y="-32">MLP <tspan class="p-i">D̃</tspan><tspan class="p-sub" dy="7">R</tspan></text>
+          <rect class="p-box p-r" x="1742" y="-75" width="144" height="70" rx="6"/>
+          <text class="p-t" x="1814" y="-32">motors <tspan class="p-i">q̂</tspan></text>
+          <line class="p-arrow" x1="1284" y1="-40" x2="1310" y2="-40" marker-end="url(#ah)"/>
+          <line class="p-arrow" x1="1446" y1="-40" x2="1473" y2="-40" marker-end="url(#ah)"/>
+          <line class="p-arrow" x1="1549" y1="-40" x2="1576" y2="-40" marker-end="url(#ah)"/>
+          <line class="p-arrow" x1="1712" y1="-40" x2="1738" y2="-40" marker-end="url(#ah)"/>
+          <text class="p-t" x="1508" y="52">distilled from the frozen teacher: latent targets,</text>
+          <text class="p-t" x="1508" y="81">plan-derived pairs, cycle and reconstruction terms</text>
+        </svg>
+      </div>
+    </figure>
+
+    <ol class="steps">
+      <li>
+        <h3>Posture graphs</h3>
+        <p>Each hand's recorded frames are clustered, so that near-identical postures share one node; two nodes are joined when their postures are similar or when the hand moved from one to the other. A posture is then described not only by where its keypoints are, but by where it sits among all the postures of that hand. The human and the robot hand are recorded independently: 7,711 human and 9,804 robot frames become 1,740 and 2,203 nodes.</p>
+      </li>
+      <li>
+        <h3>Aligning the graphs</h3>
+        <p>One GATv2 encoder per hand embeds the nodes in a shared latent space. At every training step a Fused Gromov–Wasserstein plan matches the two sets of embeddings. Its structural term compares distances <em>within</em> each hand, so postures that are close in one graph are matched to postures that are close in the other, and no human posture is compared with a robot posture there.</p>
+      </li>
+      <li>
+        <h3>A real-time retargeter</h3>
+        <p>The teacher embeds graph nodes, not a new frame arriving from a glove. It is distilled into one MLP encoder and one MLP decoder per hand; at run time the human encoder and the robot decoder map a single frame of 21 keypoints to 17 motor angles in 0.17&nbsp;ms on a CPU.</p>
+      </li>
+    </ol>
+    </div>
+  </section>
+
+  <section id="graphs" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-label">Graphs</p>
+          <h2>The two graphs through training</h2>
+        </div>
+        <p class="section-lead">As training aligns the two graphs, human and robot postures of the same kind come to sit in the same region of the latent space.</p>
+      </div>
+
+    </div>
+
+    <div class="evo" id="evo" data-src="static/data/graph_evolution">
+      <div class="evo-stage">
+        <div class="wrap evo-layout">
+          <div class="evo-view">
+            <div class="evo-canvas">
+              <span class="evo-head"><i class="dot" style="--c: var(--human)"></i>Human posture graph <small id="evo-nh"></small></span>
+              <span class="evo-head"><i class="dot" style="--c: var(--robot)"></i>Robot posture graph <small id="evo-no"></small></span>
+              <canvas id="evo-canvas" role="img" aria-label="The human and the robot posture graph in the shared latent space, redrawn at every training epoch as you scroll."></canvas>
+            </div>
+            <div class="evo-key"><i class="evo-ramp"></i><span>Colour: lowest to highest <b id="evo-key-name">finger flexion</b> within each hand's own graph</span></div>
+          </div>
+
+          <aside class="evo-panel" aria-label="Training progress">
+            <div class="evo-epoch">
+              <span class="kicker">Training epoch</span>
+              <div><output id="evo-epoch" for="evo-range">1</output><small>/ 400</small></div>
+            </div>
+            <div class="evo-chart">
+              <span class="kicker">Agreement <span class="lc">ρ</span> of the two graphs</span>
+              <svg id="evo-chart" viewBox="0 0 340 190" role="img" aria-label="Agreement ρ between the two graphs for four posture measures, against training epoch."></svg>
+            </div>
+            <div class="evo-measures" id="evo-measures" role="radiogroup" aria-label="Colour the nodes by"></div>
+          </aside>
+        </div>
+
+        <div class="wrap evo-timeline">
+          <span class="evo-hint" id="evo-hint">Scroll to train</span>
+          <div class="evo-track">
+            <input type="range" id="evo-range" min="0" max="1000" step="1" value="0" aria-label="Training epoch">
+            <div class="evo-ticks" id="evo-ticks" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <figure class="fig-card evo-fallback">
+        <div class="scroll-x"><img class="min-wide" src="static/images/fig_graphs.png" width="3222" height="954" loading="lazy"
+             alt="Human and robot posture graphs in the shared latent space after the first and the last training epoch, coloured by finger flexion, thumb–index closure and thumb flexion, and the agreement between the graphs through training."></div>
+      </figure>
+      <p class="fineprint evo-caption">Both posture graphs in the shared latent space, from the first to the last training epoch<span id="evo-nsnap"></span>, each drawn in the leading principal directions of the embeddings. ρ is the rank correlation between each human node and its nearest robot node. How closed the hand is agrees almost at once; the finer measures agree only as the graphs are aligned. The snapshots come from a re-run of the paper's training with the same data, settings and seed, so values can differ from the paper's in the second decimal.</p>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+    <div class="sec-head">
+        <div>
+          <p class="sec-label">Results</p>
+          <h2>On the real robot and in simulation</h2>
+        </div>
+        <p class="section-lead">All experiments use the ORCA hand, a 17-motor tendon-driven anthropomorphic hand, on a 7-DoF Franka arm, driven by a MANUS glove. GraphHands is compared with <strong>Opt-tuned</strong>, an optimisation-based key-vector retargeter tuned for this hand; the retargeting module of <strong>AnyTeleop</strong>; and <strong>GeoRT</strong>, a learned retargeter trained on exactly the same dataset.</p>
+      </div>
+
+    <figure class="fig-plain">
+      <img src="static/images/fig_real_pairs.jpg" width="2084" height="530" loading="lazy"
+           alt="Six pairs of photos: the operator's glove and the ORCA robot hand at the same instant, holding a ball, a paper cup, a rose, a lid ring, a toy croissant and a pen.">
+      <figcaption>GraphHands in live teleoperation: the operator's glove (blue) and the ORCA hand (orange) at the same instant, six objects.</figcaption>
+    </figure>
+
+    <div class="cards">
+      <article class="card">
+        <h3>Real-world replay, scored blind</h3>
+        <p>Ten recorded glove trajectories per task are replayed on the real robot once per retargeter, so all four receive the same input. Each run is scored by a person who does not know which retargeter is running.</p>
+        <div class="scroll-x">
+          <table class="data">
+            <thead><tr><th>Successful runs of 10</th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
+            <tbody>
+              <tr><td>Pinch, narrow cylinder</td><td class="m-gh"><b>9</b></td><td><b>9</b></td><td>0</td><td><b>9</b></td></tr>
+              <tr><td>Pinch, wide cylinder</td><td class="m-gh"><b>9</b></td><td>6</td><td>6</td><td>6</td></tr>
+              <tr><td>Pinch, small cube</td><td class="m-gh"><b>10</b></td><td>6</td><td>0</td><td>9</td></tr>
+              <tr><td>Grasp, tennis ball</td><td class="m-gh"><b>9</b></td><td>8</td><td>5</td><td>5</td></tr>
+              <tr><td>Grasp, cube</td><td class="m-gh">9</td><td><b>10</b></td><td>6</td><td>8</td></tr>
+              <tr><td>Grasp, soft toy</td><td class="m-gh"><b>10</b></td><td>9</td><td><b>10</b></td><td><b>10</b></td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td>Total (of 60)</td><td class="m-gh"><b>56</b></td><td>48</td><td>27</td><td>47</td></tr>
+              <tr><td>Success rate</td><td class="m-gh"><b>93 %</b></td><td>80 %</td><td>45 %</td><td>78 %</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Metrics during teleoperation</h3>
+        <p>Computed on paired human and robot trajectories recorded during live teleoperation. GraphHands is significantly better than all three baselines in pinch RMSE, grasp closure, both lag measures and the proportion of joints it uses.</p>
+        <div class="scroll-x">
+          <table class="data">
+            <thead><tr><th></th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
+            <tbody>
+              <tr><td>Pinch RMSE [mm] ↓</td><td class="m-gh"><b>9.7</b></td><td>12.2</td><td>10.7</td><td>13.2</td></tr>
+              <tr><td>All-pairs fingertip RMSE [mm] ↓</td><td class="m-gh">9.5</td><td>13.3</td><td><b>8.2</b></td><td>11.8</td></tr>
+              <tr><td>Expressiveness (0–1) ↑</td><td class="m-gh"><b>0.56</b></td><td>0.52</td><td>0.47</td><td>0.38</td></tr>
+              <tr><td>Grasp closure ↑</td><td class="m-gh"><b>0.91</b></td><td>0.87</td><td>0.79</td><td>0.73</td></tr>
+              <tr><td>Lag behind the operator [ms] ↓</td><td class="m-gh"><b>25</b></td><td>100</td><td>100</td><td>225</td></tr>
+              <tr><td>Lag at matched smoothness [ms] ↓</td><td class="m-gh"><b>73</b></td><td>117</td><td>112</td><td>236</td></tr>
+              <tr><td>Joints used in proportion (1: ideal)</td><td class="m-gh"><b>1.00</b></td><td>0.97</td><td>0.92</td><td>1.07</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="defs">
+          <summary>What the metrics mean</summary>
+          <p><b>Pinch RMSE:</b> error of the four thumb-to-fingertip distances. <b>All-pairs RMSE:</b> error of all ten fingertip-to-fingertip distances. <b>Expressiveness:</b> overlap between the operator's and the robot's per-joint motion within each finger. <b>Grasp closure:</b> how far the robot's knuckles close, as a fraction of their range, when the operator closes the hand. <b>Lag behind the operator:</b> time shift at which the robot's finger motion best matches the operator's. <b>Lag at matched smoothness:</b> delay each method needs to be as smooth as the smoothest one. <b>Joints used in proportion:</b> effective number of joints the robot moves within a finger, relative to the operator.</p>
+        </details>
+      </article>
+
+      <article class="card card-wide">
+        <h3>Object tracking in simulation</h3>
+        <p>With no operator in the loop to compensate, the robot hand follows the recorded hand path in a physics simulation and its fingers execute each retargeter's commands. GraphHands has the lowest tracking error at every spring strength, including no spring at all, also on the six objects not seen in training.</p>
+        <div class="simchart" id="simchart" aria-label="Object tracking error against spring strength for the four retargeters, over all 12 objects and over the 6 not seen in training. GraphHands is lowest throughout."></div>
+        <img class="card-fig sim-fallback" src="static/images/fig_sim_tracking.png" width="1408" height="1237" loading="lazy"
+             alt="Object tracking error against spring strength for the four retargeters, over all 12 objects and over the 6 not seen in training. GraphHands is lowest throughout.">
+      </article>
+
+      <article class="card card-wide card-split">
+        <div>
+        <h3>Blind teleoperation study <span class="tag">preliminary</span></h3>
+        <p>Five teleoperators compared the four retargeters in pairs on four pick-up and grasping tasks not seen in training, without knowing which was running: two semifinals, then a final between the winners.</p>
+        <p class="fineprint">Preference score: Bradley–Terry strength fitted to all 60 pairwise choices; brackets are 95 % bootstrap intervals over teleoperators. With only five teleoperators the intervals of GraphHands and Opt-tuned overlap, so this result is preliminary.</p>
+        </div>
+        <div class="scroll-x">
+          <table class="data">
+            <thead><tr><th></th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
+            <tbody>
+              <tr><td>Chosen favourite (of 20) ↑</td><td class="m-gh"><b>8</b></td><td>6</td><td>3</td><td>3</td></tr>
+              <tr><td>Preference score ↑</td><td class="m-gh"><b>0.36</b><small>[0.19, 0.65]</small></td><td>0.30<small>[0.14, 0.55]</small></td><td>0.15<small>[0.04, 0.29]</small></td><td>0.18<small>[0.11, 0.24]</small></td></tr>
+              <tr><td>P(ranked first) ↑</td><td class="m-gh"><b>0.62</b></td><td>0.36</td><td>0.03</td><td>0.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+    </div>
+  </section>
+
+  <section id="bibtex" class="dark">
+    <div class="wrap">
+      <h2>BibTeX</h2>
+      <div class="bib">
+        <button type="button" class="ctl ctl-wide" id="btn-copy">Copy</button>
+<pre id="bib-text">@misc{graphhands,
+  title  = {GraphHands: Correspondence-Free Hand Retargeting by Aligning Posture Graphs},
+  author = {Anonymous},
+  note   = {Under review},
+  year   = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer dark">
+  <div class="wrap footer-inner"><a class="brand" href="#top"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26 4.6 17.2M16 26 9.8 6.8M16 26 15.6 4M16 26 21.4 6.6M16 26 26.8 12" fill="none" stroke="url(#gh-tri)" stroke-width="1.8" stroke-linecap="round"/><g fill="url(#gh-tri)"><circle cx="16" cy="26" r="3.9"/><circle cx="4.6" cy="17.2" r="2.6"/><circle cx="9.8" cy="6.8" r="2.6"/><circle cx="15.6" cy="4" r="2.6"/><circle cx="21.4" cy="6.6" r="2.6"/><circle cx="26.8" cy="12" r="2.6"/></g></svg><span>GraphHands</span></a><span>Project page · under review</span></div>
+</footer>
+
+<script src="static/js/main.js"></script>
+<script src="static/js/motion.js"></script>
+<script src="static/js/teaser.js"></script>
+<script src="static/js/evolution.js"></script>
+</body>
+</html>
