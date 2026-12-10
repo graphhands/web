@@ -183,12 +183,13 @@ main { display: block; background: var(--bg); }
 .reel-ticks i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
 .reel-ticks b { display: block; height: 100%; transform: scaleX(var(--p, 0)); transform-origin: 0 50%; background: var(--t, #f3f5f9); }
 .reel-ticks .done b { transform: none; }
-/* one clip, one colour: the five fingertip colours of the mark, along the graphs' colour scale */
+/* one clip, one colour: the five fingertip colours of the mark plus a yellow, along the graphs' colour scale */
 .reel-ticks button:nth-child(1) { --t: #4f6ee6; }
 .reel-ticks button:nth-child(2) { --t: #1ac2b4; }
 .reel-ticks button:nth-child(3) { --t: #86cf3a; }
-.reel-ticks button:nth-child(4) { --t: #f5a623; }
-.reel-ticks button:nth-child(5) { --t: #e2480f; }
+.reel-ticks button:nth-child(4) { --t: #e9cf2f; }
+.reel-ticks button:nth-child(5) { --t: #f5a623; }
+.reel-ticks button:nth-child(6) { --t: #e2480f; }
 .reel-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 6px 0 0; max-width: none; font-size: 0.84rem; color: var(--muted); }
 .reel-tag { display: inline-flex; align-items: center; gap: 8px; }
 .reel-task { color: var(--ink); text-decoration: none; white-space: nowrap; }

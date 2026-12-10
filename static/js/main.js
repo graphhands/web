@@ -227,10 +227,19 @@
   // task: index into TASKS; from: where in the clip the reel starts (the task comparison below always plays the
   // whole clip); secs: how long it stays on screen (to the end of the clip if that comes first)
   const REEL = [
-    { task: 9, from: 11.6, secs: 8.2 },     // tennis ball: skip the attempts, stop by 20.0 s (the footage loses focus at 20.3 s)
-    { task: 10, from: 5.0, secs: 9 },       // egg: from the last attempt through the turn upright, to the end of the clip
-    { task: 5, secs: 12 },                  // carrot flip: the whole clip
-    { task: 6, secs: 7.5 },
+    // tennis ball first: the clip with the most movement. From 16.3 s: the thumb lets go, the ball rolls across the
+    // hand and is pushed back up, and the logo ends upside down (16.7 to 19.5 s); then the ball is rolled once more
+    // until the logo faces the camera, fully upside down (22 to 24.5 s). Not earlier than 16.3 s: the ball drops a
+    // little inside the hand at 15.8 to 16.0 s, and before that turns and tries that fall back alternate (turns at 1 to
+    // 2 s and 6.8 to 8.6 s, tries at 4 to 5.5 s and 13 to 15 s). The camera loses focus at 20.4 s, so the second half
+    // is a little soft; stop at 24.7 s, before the focus starts to hunt back and forth
+    { task: 9, from: 5.1, secs: 5.0 },
+    { task: 10, from: 7.7, secs: 5.5 },     // egg: from the last attempt through the turn upright; stop at 10.1 s, before the egg sags a little at 10.2 s
+    { task: 5, from: 1.4, secs: 10.4 },     // carrot flip: skip the first 1.4 s, where it is held and only shifts slightly; then to the end of the clip
+    { task: 6, from: 2.1, secs: 4.4 },      // plastic ball: from its second turn (the first ends at 2.2 s); stop before the fade to the second take at 7.3 s
+    // foam die: the first take only, from just before the thumb opens until the six stands turned by a quarter; stop
+    // at 4.8 s, where the take freezes and then fades into the second take
+    { task: 7, from: 1.5, secs: 3.6 },
     { task: 3, secs: 6.2 },
   ];
   const reel = $('reel-video');
