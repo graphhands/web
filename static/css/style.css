@@ -135,14 +135,11 @@ main { display: block; background: var(--bg); }
 .hero-copy { container-type: inline-size; position: relative; z-index: 1; }
 /* around the reel: the colour scale of the posture graphs, from low finger flexion (blue) to high (red) */
 .reel { position: relative; isolation: isolate; }
-.reel::before {
+.reel::before {      /* one continuous sweep through the scale, fading out on all sides */
   content: ""; position: absolute; z-index: -1; inset: -40% -40% -30% -45%; pointer-events: none;
-  background:
-    radial-gradient(ellipse 19% 37% at 20% 49%, rgba(70, 98, 215, 0.30), transparent 100%),
-    radial-gradient(ellipse 17% 24% at 39% 76%, rgba(26, 194, 180, 0.16), transparent 100%),
-    radial-gradient(ellipse 18% 23% at 52% 23.5%, rgba(134, 207, 58, 0.11), transparent 100%),
-    radial-gradient(ellipse 17% 24% at 65% 76%, rgba(245, 166, 35, 0.15), transparent 100%),
-    radial-gradient(ellipse 18% 37% at 82% 48%, rgba(226, 72, 15, 0.19), transparent 100%);
+  background: linear-gradient(90deg, rgba(70, 98, 215, 0.24) 14%, rgba(38, 150, 220, 0.17) 30%, rgba(26, 194, 180, 0.12) 44%, rgba(134, 207, 58, 0.085) 56%, rgba(245, 166, 35, 0.11) 70%, rgba(226, 72, 15, 0.14) 88%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 38%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 38%, transparent 100%);
 }
 .hero h1 { font-size: clamp(3.3rem, 7.4vw, 6.6rem); font-size: clamp(3rem, 17.6cqw, 6.6rem); font-weight: 640; line-height: 0.92; letter-spacing: -0.055em; margin-left: -0.04em; }
 .hero h1 span { font-weight: 300; color: #c9cfda; }
