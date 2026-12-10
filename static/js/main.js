@@ -277,13 +277,24 @@
       const from = REEL[at].from || 0;
       if (from && reel.currentTime < from - 0.1) reel.currentTime = from;      // where the #t fragment is not honoured
     });
-    reel.addEventListener('timeupdate', () => {
+    // The bar follows the clip's clock on every frame drawn: 'timeupdate' alone fires only about four times a
+    // second, which made it advance in steps. 'timeupdate' still moves the reel on when the tab is in the background.
+    const progress = () => {
       const from = REEL[at].from || 0;
       const len = Math.min(REEL[at].secs, (reel.duration || from + REEL[at].secs) - from);
       const t = reel.currentTime - from;
-      ticks[at].fill.style.setProperty('--p', Math.min(1, Math.max(0, t) / len).toFixed(3));
+      ticks[at].fill.style.setProperty('--p', Math.min(1, Math.max(0, t) / len).toFixed(4));
       if (t >= len) show(at + 1);
-    });
+    };
+    let frame = 0;
+    const follow = () => {
+      frame = 0;
+      if (reel.paused || reel.ended) return;
+      if (!reel.classList.contains('is-out')) progress();
+      frame = requestAnimationFrame(follow);
+    };
+    reel.addEventListener('playing', () => { if (!frame) frame = requestAnimationFrame(follow); });
+    reel.addEventListener('timeupdate', progress);
     reel.addEventListener('ended', () => show(at + 1));
     reel.addEventListener('error', () => { if (REEL.length > 1) setTimeout(() => show(at + 1), 800); });
     reelTask.addEventListener('click', () => select(Number(reelTask.dataset.task)));

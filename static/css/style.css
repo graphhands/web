@@ -171,8 +171,8 @@ main { display: block; background: var(--bg); }
 .reel-ticks { display: flex; gap: 6px; margin-top: 14px; }
 .reel-ticks button { flex: 1; height: 14px; padding: 6px 0; border: 0; background: none; cursor: pointer; }
 .reel-ticks i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
-.reel-ticks b { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--t, #f3f5f9); }
-.reel-ticks .done b { width: 100%; }
+.reel-ticks b { display: block; height: 100%; transform: scaleX(var(--p, 0)); transform-origin: 0 50%; background: var(--t, #f3f5f9); }
+.reel-ticks .done b { transform: none; }
 /* one clip, one colour: the five fingertip colours of the mark, along the graphs' colour scale */
 .reel-ticks button:nth-child(1) { --t: #4f6ee6; }
 .reel-ticks button:nth-child(2) { --t: #1ac2b4; }
