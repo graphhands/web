@@ -233,7 +233,7 @@
     // little inside the hand at 15.8 to 16.0 s, and before that turns and tries that fall back alternate (turns at 1 to
     // 2 s and 6.8 to 8.6 s, tries at 4 to 5.5 s and 13 to 15 s). The camera loses focus at 20.4 s, so the second half
     // is a little soft; stop at 24.7 s, before the focus starts to hunt back and forth
-    { task: 9, from: 5.1, secs: 5.0 },
+    { task: 9, from: 5.4, secs: 5.1 },
     { task: 10, from: 7.7, secs: 5.5 },     // egg: from the last attempt through the turn upright; stop at 10.1 s, before the egg sags a little at 10.2 s
     { task: 5, from: 1.4, secs: 10.4 },     // carrot flip: skip the first 1.4 s, where it is held and only shifts slightly; then to the end of the clip
     { task: 6, from: 2.1, secs: 4.4 },      // plastic ball: from its second turn (the first ends at 2.2 s); stop before the fade to the second take at 7.3 s
