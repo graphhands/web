@@ -1,5 +1,5 @@
-// Page motion: reveals on scroll, counting numbers, the nav's progress line, the live graph behind the hero,
-// the pipeline building up, and the simulation charts drawn from their data.
+// Page motion: reveals on scroll, counting numbers, the nav's progress line, the pipeline building up, and the
+// simulation charts drawn from their data.
 // Everything here is decoration on top of content that is complete without it; with reduced motion nothing moves.
 (() => {
   'use strict';
@@ -67,12 +67,15 @@
       const to = parseFloat(n.dataset.count);
       const dec = (n.dataset.count.split('.')[1] || '').length;
       const t0 = performance.now() + i * 120, dur = 1500;
+      // the number keeps the width of its final value while it counts, so the words after it do not shift or re-wrap
+      n.style.display = 'inline-block';
+      n.style.minWidth = `${n.getBoundingClientRect().width}px`;
       n.textContent = (0).toFixed(dec);
       const tick = (now) => {
         const t = clamp((now - t0) / dur, 0, 1);
         n.textContent = (to * (1 - Math.pow(1 - t, 4))).toFixed(dec);
         if (t < 1) requestAnimationFrame(tick);
-        else n.textContent = n.dataset.count;
+        else { n.textContent = n.dataset.count; n.style.display = ''; n.style.minWidth = ''; }
       };
       requestAnimationFrame(tick);
     });
