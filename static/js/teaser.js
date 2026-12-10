@@ -207,7 +207,8 @@
       const bmp = need(sheetOf[sel]);
       if (bmp && shown !== sel) shown = sel;
       const sb = shown >= 0 ? (bitmaps.get(sheetOf[shown]) || {}).bmp : null;
-      const fit = (b) => { const k = Math.min(b.w / TW, b.h / TH); return { x: b.x + (b.w - TW * k) / 2, y: b.y + (b.h - TH * k) / 2, w: TW * k, h: TH * k }; };
+      const HAND = R.stacked ? 1 : 0.8;                  // side by side, the hands do not fill their column; stacked, the box itself is smaller
+      const fit = (b) => { const k = Math.min(b.w / TW, b.h / TH) * HAND; return { x: b.x + (b.w - TW * k) / 2, y: b.y + (b.h - TH * k) / 2, w: TW * k, h: TH * k }; };
       const fh = fit(R.hh), fr = fit(R.hr);
       if (sb) {
         const k = slotOf[shown], sx = (k % COLS) * TW * 2, sy = Math.floor(k / COLS) * TH;

@@ -92,18 +92,27 @@
       n.style.setProperty('--d', `${Math.round((xs[i] - lo) / (hi - lo) * 1300)}ms`);
     });
 
-    // a pulse runs along every arrow, in a wave from the recordings to the motors
-    const flow = svgEl('g', { class: 'p-flow', 'aria-hidden': 'true' }, svg);
-    const CYCLE = 4.4;
-    parts.forEach((n, i) => {
-      if (!n.classList.contains('p-arrow') || n.classList.contains('p-dash')) return;
-      const d = n.tagName === 'line' ? `M${n.getAttribute('x1')} ${n.getAttribute('y1')}L${n.getAttribute('x2')} ${n.getAttribute('y2')}` : n.getAttribute('d');
-      const t0 = 0.04 + (xs[i] - lo) / (hi - lo) * 0.6, t1 = t0 + 0.11;
-      const cls = n.classList.contains('p-ah') ? 'p-fh' : n.classList.contains('p-ar') ? 'p-fr' : '';
-      const dot = svgEl('circle', { r: 4.5, class: `p-pulse ${cls}`, opacity: 0 }, flow);
-      svgEl('animateMotion', { dur: `${CYCLE}s`, repeatCount: 'indefinite', path: d, calcMode: 'linear', keyPoints: '0;0;1;1', keyTimes: `0;${t0.toFixed(3)};${t1.toFixed(3)};1` }, dot);
-      svgEl('animate', { attributeName: 'opacity', dur: `${CYCLE}s`, repeatCount: 'indefinite', values: '0;0;1;1;0;0', keyTimes: `0;${t0.toFixed(3)};${(t0 + 0.012).toFixed(3)};${(t1 - 0.012).toFixed(3)};${t1.toFixed(3)};1` }, dot);
-    });
+    // Once the figure has built up, one wave of pulses runs along the arrows from the recordings to the motors,
+    // and again only every CYCLE seconds, so that the figure is still while it is being read.
+    const CYCLE = 24, FIRST = 1.8, SPAN = 2.6, RUN = 0.5, FADE = 0.05;      // seconds
+    const fig = svg.closest('.pipeline');
+    const k = (sec) => (sec / CYCLE).toFixed(4);
+    const startFlow = () => {
+      if (!fig.classList.contains('in') || svg.querySelector('.p-flow')) return;
+      const begin = `${(svg.getCurrentTime() + FIRST).toFixed(2)}s`;
+      const flow = svgEl('g', { class: 'p-flow', 'aria-hidden': 'true' }, svg);
+      parts.forEach((n, i) => {
+        if (!n.classList.contains('p-arrow') || n.classList.contains('p-dash')) return;
+        const d = n.tagName === 'line' ? `M${n.getAttribute('x1')} ${n.getAttribute('y1')}L${n.getAttribute('x2')} ${n.getAttribute('y2')}` : n.getAttribute('d');
+        const t0 = 0.1 + (xs[i] - lo) / (hi - lo) * SPAN, t1 = t0 + RUN;
+        const cls = n.classList.contains('p-ah') ? 'p-fh' : n.classList.contains('p-ar') ? 'p-fr' : '';
+        const dot = svgEl('circle', { r: 4.5, class: `p-pulse ${cls}`, opacity: 0 }, flow);
+        svgEl('animateMotion', { begin, dur: `${CYCLE}s`, repeatCount: 'indefinite', path: d, calcMode: 'linear', keyPoints: '0;0;1;1', keyTimes: `0;${k(t0)};${k(t1)};1` }, dot);
+        svgEl('animate', { attributeName: 'opacity', begin, dur: `${CYCLE}s`, repeatCount: 'indefinite', values: '0;0;1;1;0;0', keyTimes: `0;${k(t0)};${k(t0 + FADE)};${k(t1 - FADE)};${k(t1)};1` }, dot);
+      });
+    };
+    new MutationObserver(startFlow).observe(fig, { attributes: true, attributeFilter: ['class'] });
+    startFlow();
   }
 
   // ---------- nav: progress line and current section ----------
