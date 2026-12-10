@@ -122,7 +122,7 @@
   function onScroll() {
     ticking = false;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? clamp(window.scrollY / max, 0, 1) : 0})`;
+    if (bar) bar.style.setProperty('--p', (max > 0 ? clamp(window.scrollY / max, 0, 1) : 0).toFixed(4));
     if (hero && !reduced) {
       const k = clamp(window.scrollY / (window.innerHeight * 0.9), 0, 1);      // the hero drifts back as it leaves
       hero.style.setProperty('--out', k.toFixed(3));

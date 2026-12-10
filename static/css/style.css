@@ -28,7 +28,7 @@
   --latent: #6a5bc9;
   --green: #238557;
   --red: #c0453c;
-  --tri: linear-gradient(90deg, #3d86e6, #7f6ee0 50%, #ee8530);
+  --scale: linear-gradient(90deg, #4f6ee6, #1ac2b4 28%, #86cf3a 50%, #f5a623 72%, #e2480f);      /* the graphs' colour scale, as in the mark */
 
   /* retargeters, as in the paper's charts */
   --m-graphhands: #257de0;
@@ -322,7 +322,6 @@ button.trow[aria-selected="true"]::before { content: ""; position: absolute; lef
 /* ---------- method ---------- */
 .pipeline { margin-bottom: 64px; }
 .pipe-svg { width: 100%; min-width: 900px; height: auto; font-family: var(--sans); }
-.pipe-svg image { mix-blend-mode: multiply; }
 .p-box { stroke-width: 2; }
 .p-h { fill: #eff4fb; stroke: var(--human); }
 .p-r { fill: #fcf4ed; stroke: var(--robot); }
@@ -478,7 +477,7 @@ table.data { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
 :root { --ease: cubic-bezier(0.16, 1, 0.3, 1); }
 
 .nav-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
-.nav-progress i { display: block; height: 100%; background: var(--tri); transform-origin: 0 50%; transform: scaleX(0); }
+.nav-progress i { display: block; height: 100%; background: var(--scale); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }      /* the scale spans the page; scrolling uncovers it */
 .nav nav a[aria-current] { color: #fff; }
 
 .hero-grid { transform: translate3d(0, calc(var(--out, 0) * 70px), 0); opacity: calc(1 - var(--out, 0) * 0.75); }
@@ -609,11 +608,11 @@ html:not(.js) .evo, .evo-failed .evo { display: none; }
 .is-running .evo-hint { opacity: 0.35; }
 .evo-static .evo-hint { display: none; }
 .evo-static .evo-timeline { grid-template-columns: minmax(0, 1fr); }
-.evo-track { position: relative; padding-bottom: 20px; }
+.evo-track { position: relative; padding-bottom: 20px; --train: linear-gradient(90deg, #b9ec35, #f5a623 55%, #e2480f); }      /* training: from yellow-green through amber to red */
 .evo-track input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 20px; margin: 0; background: none; cursor: pointer; --p: 0; }
-.evo-track input::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(90deg, #3d86e6, #7f6ee0 50%, #ee8530) 0 0 / calc(var(--p) * 100%) 100% no-repeat, rgba(255, 255, 255, 0.16); }
+.evo-track input::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(#32353b, #32353b) 100% 0 / calc((1 - var(--p)) * 100%) 100% no-repeat, var(--train); }      /* spans all epochs; the part not yet reached is covered */
 .evo-track input::-moz-range-track { height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
-.evo-track input::-moz-range-progress { height: 2px; border-radius: 2px; background: #7f6ee0; }
+.evo-track input::-moz-range-progress { height: 2px; border-radius: 2px; background: var(--train) 0 0 / calc(100% / max(var(--p), 0.001)) 100% no-repeat; }
 .evo-track input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14); }
 .evo-track input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14); }
 .evo-ticks { position: absolute; left: 7px; right: 7px; bottom: 0; height: 14px; }
