@@ -332,15 +332,18 @@
       </div>
 
     <div class="cards">
-      <article class="card card-split">
+      <article class="card card-split card-widefig">
         <div class="card-text">
           <h3>Metrics during teleoperation</h3>
           <p>These metrics are computed on paired human and robot trajectories recorded during live teleoperation. GraphHands is significantly better than all three baselines in pinch RMSE, grasp closure, both lag measures and the proportion of joints it uses.</p>
         </div>
         <figure class="card-visual">
-          <img src="static/images/fig_real_pairs_grid.jpg" width="1381" height="801" loading="lazy"
-               alt="Six pairs of photos: the operator's glove and the ORCA robot hand at the same instant, holding a ball, a paper cup, a rose, a lid ring, a toy croissant and a pen.">
-          <figcaption>What is compared: the operator's glove (blue) and the robot hand (orange) at the same instant, here with GraphHands on six objects.</figcaption>
+          <picture>
+            <source media="(max-width: 560px)" srcset="static/images/fig_real_pairs_grid.jpg" width="1381" height="801">
+            <img src="static/images/fig_real_pairs.jpg" width="2084" height="530" loading="lazy"
+                 alt="Six pairs of photos: the operator's glove and the ORCA robot hand at the same instant, holding a ball, a paper cup, a rose, a lid ring, a toy croissant and a pen.">
+          </picture>
+          <figcaption>Example pairs: the operator's glove (blue) and the robot hand (orange) at the same instant.</figcaption>
         </figure>
         <div class="card-data">
           <div class="scroll-x">
@@ -357,11 +360,11 @@
               </tbody>
             </table>
           </div>
-          <details class="defs">
-            <summary>What the metrics mean</summary>
-            <p><b>Pinch RMSE:</b> error of the four thumb-to-fingertip distances. <b>All-pairs RMSE:</b> error of all ten fingertip-to-fingertip distances. <b>Expressiveness:</b> overlap between the operator's and the robot's per-joint motion within each finger. <b>Grasp closure:</b> how far the robot's knuckles close, as a fraction of their range, when the operator closes the hand. <b>Lag behind the operator:</b> time shift at which the robot's finger motion best matches the operator's. <b>Lag at matched smoothness:</b> delay each method needs to be as smooth as the smoothest one. <b>Joints used in proportion:</b> effective number of joints the robot moves within a finger, relative to the operator.</p>
-          </details>
         </div>
+        <details class="defs">
+          <summary>What the metrics mean</summary>
+          <p><b>Pinch RMSE:</b> error of the four thumb-to-fingertip distances. <b>All-pairs RMSE:</b> error of all ten fingertip-to-fingertip distances. <b>Expressiveness:</b> overlap between the operator's and the robot's per-joint motion within each finger. <b>Grasp closure:</b> how far the robot's knuckles close, as a fraction of their range, when the operator closes the hand. <b>Lag behind the operator:</b> time shift at which the robot's finger motion best matches the operator's. <b>Lag at matched smoothness:</b> delay each method needs to be as smooth as the smoothest one. <b>Joints used in proportion:</b> effective number of joints the robot moves within a finger, relative to the operator.</p>
+        </details>
       </article>
 
       <article class="card">

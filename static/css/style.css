@@ -398,6 +398,12 @@ circle.p-z { fill: #f0eefa; }
 .card-visual figcaption { margin-top: 10px; color: var(--ink2); }
 .card-visual.is-live video { cursor: pointer; }
 .card-nofig .card-data { grid-column: 2; grid-row: 1; }      /* no picture: the numbers take its place */
+/* a wide picture: the numbers sit beside the text, the notes under it, and the picture runs across below */
+.card-widefig { grid-template-rows: auto 1fr auto; }
+.card-widefig .card-data { grid-column: 2; grid-row: 1 / span 2; }
+.card-widefig > .defs { grid-column: 1; grid-row: 2; margin-top: 0; min-width: 0; }
+.card-widefig .card-visual { grid-column: 1 / -1; grid-row: 3; margin-top: 18px; }
+.card-widefig figcaption { max-width: none; }
 .card-split p { font-size: 0.94rem; color: var(--ink2); margin: 10px 0 0; text-wrap: pretty; }
 .card-split p.fineprint { font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
 .tag { font-size: 0.74rem; font-weight: 500; letter-spacing: 0; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; margin-left: 8px; }
@@ -451,7 +457,7 @@ table.data { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
   .cards { gap: 56px; }
   .card .simchart, .card-split { grid-template-columns: minmax(0, 1fr); }
   .card-split { grid-template-rows: none; }
-  .card-text, .card-data, .card-visual, .card-nofig .card-data { grid-column: 1; grid-row: auto; }
+  .card-text, .card-data, .card-visual, .card-nofig .card-data, .card-widefig .card-data, .card-widefig .card-visual, .card-widefig > .defs { grid-column: 1; grid-row: auto; }
   .card-visual { margin-top: 0; }
   .rho-grid { grid-template-columns: repeat(2, 1fr); }
   .rho { padding-bottom: 20px; }
