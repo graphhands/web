@@ -29,7 +29,7 @@
     ['.sec-head > *', 110], ['.teaser', 0],
     ['.tasklist', 0], ['.stage-head', 0], ['.tile', 90], ['.stage .fineprint', 0],
     ['.steps li', 140], ['.evo-caption', 0],
-    ['.fig-plain', 0], ['.card', 0], ['#bibtex .wrap > *', 100],
+    ['.card', 0], ['#bibtex .wrap > *', 100],
   ];
   const WATCH = ['.pipeline', '.steps', '.sim-panel', '.stats'];       // get .in when seen, no fade of their own
 

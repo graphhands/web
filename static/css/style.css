@@ -118,6 +118,8 @@ main { display: block; background: var(--bg); }
 .sec-label { margin: 0 0 12px; font-size: 0.95rem; font-weight: 500; color: var(--muted); }      /* the section's name, as in the menu */
 .section-lead { margin: 0; color: var(--ink2); font-size: 1.02rem; text-wrap: pretty; }
 .section-lead strong { color: var(--ink); font-weight: 600; }
+.section-lead + .section-lead { margin-top: 14px; }
+.section-lead a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* ---------- nav ---------- */
 .nav {
@@ -375,19 +377,27 @@ circle.p-z { fill: #f0eefa; }
 .rho-val i { font-style: normal; font-size: 0.8em; color: #a9aeb8; margin: 0 0.12em; }
 
 /* ---------- results ---------- */
-.fig-plain { margin-bottom: 72px; }
-.fig-plain img { width: 100%; border-radius: 6px; mix-blend-mode: multiply; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 56px; }
+/* one block per experiment, all built alike: what was done and the numbers on the left, one picture or clip on the
+   right. On narrow screens they stack as text, picture, numbers */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; }
 .card { border-top: 1px solid var(--line-strong); padding-top: 22px; min-width: 0; }
+.cards > .card:first-child { border-top: 0; padding-top: 0; }      /* the section head's rule stands in */
 .card h3 { font-size: 1.3rem; font-weight: 560; letter-spacing: -0.025em; }
 .card > p { font-size: 0.94rem; color: var(--ink2); margin: 10px 0 20px; text-wrap: pretty; }
 .card > p.fineprint { font-size: 0.8rem; color: var(--muted); margin: 14px 0 0; }
 .card-fig { width: 100%; max-width: 470px; margin: 0 auto; }
 .card > p, .card-split p { max-width: 68ch; }
-.card-wide { grid-column: 1 / -1; }
-.card-wide .simchart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
-.card-wide .simchart > :not(.sim-panel) { grid-column: 1 / -1; }
-.card-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; align-items: start; }
+.card .simchart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+.card .simchart > :not(.sim-panel) { grid-column: 1 / -1; }
+.card-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 22px 56px; align-items: start; }
+.card-text, .card-data { grid-column: 1; min-width: 0; }
+.card-visual { grid-column: 2; grid-row: 1 / span 2; margin: 4px 0 0; min-width: 0; }
+.card-visual video, .card-visual img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.card-visual video { aspect-ratio: 4 / 3; background: var(--bg-alt); }
+.card-visual img { border-radius: 6px; mix-blend-mode: multiply; }
+.card-visual figcaption { margin-top: 10px; color: var(--ink2); }
+.card-visual.is-live video { cursor: pointer; }
+.card-nofig .card-data { grid-column: 2; grid-row: 1; }      /* no picture: the numbers take its place */
 .card-split p { font-size: 0.94rem; color: var(--ink2); margin: 10px 0 0; text-wrap: pretty; }
 .card-split p.fineprint { font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
 .tag { font-size: 0.74rem; font-weight: 500; letter-spacing: 0; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; margin-left: 8px; }
@@ -438,8 +448,11 @@ table.data { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
   .steps li { border-left: 0; padding: 22px 0 30px; }
   .steps li + li { border-top: 1px solid var(--line); }
   .steps li::before { margin-bottom: 16px; }
-  .cards { grid-template-columns: 1fr; gap: 52px; }
-  .card-wide .simchart, .card-split { grid-template-columns: 1fr; }
+  .cards { gap: 56px; }
+  .card .simchart, .card-split { grid-template-columns: minmax(0, 1fr); }
+  .card-split { grid-template-rows: none; }
+  .card-text, .card-data, .card-visual, .card-nofig .card-data { grid-column: 1; grid-row: auto; }
+  .card-visual { margin-top: 0; }
   .rho-grid { grid-template-columns: repeat(2, 1fr); }
   .rho { padding-bottom: 20px; }
   .rho:nth-child(odd) { border-left: 0; padding-left: 0; }
@@ -662,6 +675,40 @@ html:not(.js) .evo, .evo-failed .evo { display: none; }
 .sim-xlabel { margin: 4px 0 0; text-align: center; font-size: 0.78rem; color: var(--muted); }
 .sim-values table + table { margin-top: 14px; }
 .sim-values .data th:first-child { min-width: 190px; }
+
+/* ---------- simulation clips ---------- */
+/* one video per object, so its five views stay in step; a grid laid over it cuts it into tiles and names them.
+   .tall (set by the script on narrow screens, together with the matching video file): the human video and
+   GraphHands on top, the three baselines below */
+.simclips { margin-top: 44px; }
+.simclips .sim-title { margin: 0 0 16px; }
+.simclip { margin: 0; padding-top: 26px; --gap: 8px; }      /* the padding holds the names above the tiles */
+.simclip + .simclip { margin-top: 30px; }
+.simclip-frame { position: relative; aspect-ratio: 2560 / 384; margin: 0 calc(var(--gap) / -2); }
+.simclip-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.simclip-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); pointer-events: none; }
+.simclip-grid span { position: relative; margin: -0.5px; }      /* neighbours overlap by a pixel, so no video shows between them */
+/* the gaps between the tiles and their rounded corners, in the page colour */
+.simclip-grid span::before { content: ""; position: absolute; inset: 0; border: calc(var(--gap) / 2 + 0.5px) solid var(--bg); }
+.simclip-grid span::after {
+  content: ""; position: absolute; inset: calc(var(--gap) / 2 + 0.5px); border-radius: var(--radius);
+  box-shadow: 0 0 0 calc(var(--radius) * 0.55) var(--bg);
+}
+.simclip-grid b {
+  position: absolute; left: calc(var(--gap) / 2 + 2px); bottom: calc(100% - var(--gap) / 2 + 7px); display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.84rem; font-weight: 560; letter-spacing: -0.01em; line-height: 1.2; color: var(--ink); white-space: nowrap;
+}
+.simclip figcaption { margin-top: 10px; max-width: none; color: var(--ink2); }
+.simclip figcaption b { font-weight: 560; color: var(--ink); }
+.simclips .fineprint { margin-top: 24px; }
+.simclips.is-live video { cursor: pointer; }
+.simclips.tall .simclip { --gap: 6px; }
+.simclips.tall .simclip-frame { aspect-ratio: 1056 / 660; margin-bottom: 28px; }
+.simclips.tall .simclip-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 3fr 2fr; }
+.simclips.tall .simclip-grid span { grid-column: span 2; }
+.simclips.tall .simclip-grid span:nth-child(-n + 2) { grid-column: span 3; }
+.simclips.tall .simclip-grid b { font-size: 0.78rem; gap: 6px; }
+.simclips.tall .simclip-grid span:nth-child(n + 3) b { bottom: auto; top: calc(100% - var(--gap) / 2 + 6px); }      /* the lower row is named underneath */
 
 @media (max-width: 960px) {
   .evo-layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; }

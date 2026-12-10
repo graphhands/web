@@ -317,6 +317,74 @@
     show(0);
   }
 
+  // ----- clips that play by themselves -----
+  // such a clip plays while it is in view and rests on its last frame for a moment, where the outcome shows, before it
+  // starts again; a click pauses it. With reduced motion it stays an ordinary video with controls
+  const HOLD = 1100;      // ms on the last frame
+  const liveClip = video => {
+    const c = { video, inView: false, paused: false, timer: 0 };
+    c.rest = () => {
+      clearTimeout(c.timer);
+      c.timer = 0;
+    };
+    c.sync = () => {
+      if (c.inView && !c.paused && !reducedMotion) {
+        if (!c.timer) video.play().catch(() => {});
+      } else {
+        c.rest();
+        video.pause();
+      }
+    };
+    if (!reducedMotion) {
+      video.controls = false;
+      video.loop = false;
+      video.addEventListener('ended', () => {
+        c.timer = setTimeout(() => {
+          c.timer = 0;
+          video.currentTime = 0;
+          c.sync();
+        }, HOLD);
+      });
+      video.addEventListener('click', () => {
+        c.paused = !c.paused;
+        c.sync();
+      });
+    }
+    new IntersectionObserver(([entry]) => {
+      c.inView = entry.isIntersecting;
+      c.sync();
+    }, { threshold: 0.4 }).observe(video);
+    return c;
+  };
+
+  const replayDemo = $('replay-demo');
+  if (replayDemo) {
+    liveClip(replayDemo);
+    if (!reducedMotion) replayDemo.parentElement.classList.add('is-live');
+  }
+
+  // ----- simulation clips -----
+  // each clip is one video of five views; narrow screens get the file with the views stacked in two rows
+  const simclips = $('simclips');
+  if (simclips) {
+    const narrow = matchMedia('(max-width: 760px)');
+    const clips = [...simclips.querySelectorAll('video')].map(liveClip);
+    const layout = () => {
+      simclips.classList.toggle('tall', narrow.matches);
+      for (const c of clips) {
+        const src = `static/videos/sim/${c.video.dataset.clip}_${narrow.matches ? 'tall' : 'wide'}.mp4`;
+        if (c.video.getAttribute('src') !== src) {
+          c.rest();
+          c.video.src = src;
+        }
+        c.sync();
+      }
+    };
+    if (!reducedMotion) simclips.classList.add('is-live');
+    narrow.addEventListener('change', layout);
+    layout();
+  }
+
   // ----- BibTeX -----
   const copy = $('btn-copy');
   if (copy) {

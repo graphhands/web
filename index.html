@@ -91,7 +91,7 @@
           <p class="sec-label">Videos</p>
           <h2>Dexterous tasks in live teleoperation</h2>
         </div>
-        <p class="section-lead">One operator, one MANUS glove, one 17-motor ORCA hand, four retargeters. Pick a task to watch GraphHands next to the three baselines.</p>
+        <p class="section-lead">One operator, one MANUS glove, one 17-motor ORCA hand, four retargeters. GraphHands completes 10 of the 11 tasks; the baselines complete at most 5. Pick a task to watch GraphHands next to the three baselines.</p>
       </div>
 
       <div class="compare" id="compare">
@@ -320,89 +320,152 @@
 
   <section id="results">
     <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head sec-head-top">
         <div>
           <p class="sec-label">Results</p>
           <h2>On the real robot and in simulation</h2>
         </div>
-        <p class="section-lead">All experiments use the ORCA hand, a 17-motor tendon-driven anthropomorphic hand, on a 7-DoF Franka arm, driven by a MANUS glove. GraphHands is compared with <strong>Opt-tuned</strong>, an optimisation-based key-vector retargeter tuned for this hand; the retargeting module of <strong>AnyTeleop</strong>; and <strong>GeoRT</strong>, a learned retargeter trained on exactly the same dataset.</p>
+        <div>
+          <p class="section-lead">All experiments use the ORCA hand, a 17-motor tendon-driven anthropomorphic hand, on a 7-DoF Franka arm, driven by a MANUS glove. GraphHands is compared with <strong>Opt-tuned</strong>, an optimisation-based key-vector retargeter tuned for this hand; the retargeting module of <strong>AnyTeleop</strong>; and <strong>GeoRT</strong>, a learned retargeter trained on exactly the same dataset.</p>
+          <p class="section-lead">The 11 dexterous tasks in live teleoperation are shown task by task under <a href="#videos">Videos</a>: GraphHands completes 10 of them, a baseline at most 5. The experiments below compare the retargeters under controlled conditions.</p>
+        </div>
       </div>
 
-    <figure class="fig-plain">
-      <img src="static/images/fig_real_pairs.jpg" width="2084" height="530" loading="lazy"
-           alt="Six pairs of photos: the operator's glove and the ORCA robot hand at the same instant, holding a ball, a paper cup, a rose, a lid ring, a toy croissant and a pen.">
-      <figcaption>GraphHands in live teleoperation: the operator's glove (blue) and the ORCA hand (orange) at the same instant, six objects.</figcaption>
-    </figure>
-
     <div class="cards">
-      <article class="card">
-        <h3>Real-world replay, scored blind</h3>
-        <p>Ten recorded glove trajectories per task are replayed on the real robot once per retargeter, so all four receive the same input. Each run is scored by a person who does not know which retargeter is running.</p>
-        <div class="scroll-x">
-          <table class="data">
-            <thead><tr><th>Successful runs of 10</th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
-            <tbody>
-              <tr><td>Pinch, narrow cylinder</td><td class="m-gh"><b>9</b></td><td><b>9</b></td><td>0</td><td><b>9</b></td></tr>
-              <tr><td>Pinch, wide cylinder</td><td class="m-gh"><b>9</b></td><td>6</td><td>6</td><td>6</td></tr>
-              <tr><td>Pinch, small cube</td><td class="m-gh"><b>10</b></td><td>6</td><td>0</td><td>9</td></tr>
-              <tr><td>Grasp, tennis ball</td><td class="m-gh"><b>9</b></td><td>8</td><td>5</td><td>5</td></tr>
-              <tr><td>Grasp, cube</td><td class="m-gh">9</td><td><b>10</b></td><td>6</td><td>8</td></tr>
-              <tr><td>Grasp, soft toy</td><td class="m-gh"><b>10</b></td><td>9</td><td><b>10</b></td><td><b>10</b></td></tr>
-            </tbody>
-            <tfoot>
-              <tr><td>Total (of 60)</td><td class="m-gh"><b>56</b></td><td>48</td><td>27</td><td>47</td></tr>
-              <tr><td>Success rate</td><td class="m-gh"><b>93 %</b></td><td>80 %</td><td>45 %</td><td>78 %</td></tr>
-            </tfoot>
-          </table>
+      <article class="card card-split">
+        <div class="card-text">
+          <h3>Metrics during teleoperation</h3>
+          <p>These metrics are computed on paired human and robot trajectories recorded during live teleoperation. GraphHands is significantly better than all three baselines in pinch RMSE, grasp closure, both lag measures and the proportion of joints it uses.</p>
+        </div>
+        <figure class="card-visual">
+          <img src="static/images/fig_real_pairs_grid.jpg" width="1381" height="801" loading="lazy"
+               alt="Six pairs of photos: the operator's glove and the ORCA robot hand at the same instant, holding a ball, a paper cup, a rose, a lid ring, a toy croissant and a pen.">
+          <figcaption>What is compared: the operator's glove (blue) and the robot hand (orange) at the same instant, here with GraphHands on six objects.</figcaption>
+        </figure>
+        <div class="card-data">
+          <div class="scroll-x">
+            <table class="data">
+              <thead><tr><th></th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
+              <tbody>
+                <tr><td>Pinch RMSE [mm] ↓</td><td class="m-gh"><b>9.7</b></td><td>12.2</td><td>10.7</td><td>13.2</td></tr>
+                <tr><td>All-pairs fingertip RMSE [mm] ↓</td><td class="m-gh">9.5</td><td>13.3</td><td><b>8.2</b></td><td>11.8</td></tr>
+                <tr><td>Expressiveness (0–1) ↑</td><td class="m-gh"><b>0.56</b></td><td>0.52</td><td>0.47</td><td>0.38</td></tr>
+                <tr><td>Grasp closure ↑</td><td class="m-gh"><b>0.91</b></td><td>0.87</td><td>0.79</td><td>0.73</td></tr>
+                <tr><td>Lag behind the operator [ms] ↓</td><td class="m-gh"><b>25</b></td><td>100</td><td>100</td><td>225</td></tr>
+                <tr><td>Lag at matched smoothness [ms] ↓</td><td class="m-gh"><b>73</b></td><td>117</td><td>112</td><td>236</td></tr>
+                <tr><td>Joints used in proportion (1: ideal)</td><td class="m-gh"><b>1.00</b></td><td>0.97</td><td>0.92</td><td>1.07</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="defs">
+            <summary>What the metrics mean</summary>
+            <p><b>Pinch RMSE:</b> error of the four thumb-to-fingertip distances. <b>All-pairs RMSE:</b> error of all ten fingertip-to-fingertip distances. <b>Expressiveness:</b> overlap between the operator's and the robot's per-joint motion within each finger. <b>Grasp closure:</b> how far the robot's knuckles close, as a fraction of their range, when the operator closes the hand. <b>Lag behind the operator:</b> time shift at which the robot's finger motion best matches the operator's. <b>Lag at matched smoothness:</b> delay each method needs to be as smooth as the smoothest one. <b>Joints used in proportion:</b> effective number of joints the robot moves within a finger, relative to the operator.</p>
+          </details>
         </div>
       </article>
 
       <article class="card">
-        <h3>Metrics during teleoperation</h3>
-        <p>Computed on paired human and robot trajectories recorded during live teleoperation. GraphHands is significantly better than all three baselines in pinch RMSE, grasp closure, both lag measures and the proportion of joints it uses.</p>
-        <div class="scroll-x">
-          <table class="data">
-            <thead><tr><th></th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
-            <tbody>
-              <tr><td>Pinch RMSE [mm] ↓</td><td class="m-gh"><b>9.7</b></td><td>12.2</td><td>10.7</td><td>13.2</td></tr>
-              <tr><td>All-pairs fingertip RMSE [mm] ↓</td><td class="m-gh">9.5</td><td>13.3</td><td><b>8.2</b></td><td>11.8</td></tr>
-              <tr><td>Expressiveness (0–1) ↑</td><td class="m-gh"><b>0.56</b></td><td>0.52</td><td>0.47</td><td>0.38</td></tr>
-              <tr><td>Grasp closure ↑</td><td class="m-gh"><b>0.91</b></td><td>0.87</td><td>0.79</td><td>0.73</td></tr>
-              <tr><td>Lag behind the operator [ms] ↓</td><td class="m-gh"><b>25</b></td><td>100</td><td>100</td><td>225</td></tr>
-              <tr><td>Lag at matched smoothness [ms] ↓</td><td class="m-gh"><b>73</b></td><td>117</td><td>112</td><td>236</td></tr>
-              <tr><td>Joints used in proportion (1: ideal)</td><td class="m-gh"><b>1.00</b></td><td>0.97</td><td>0.92</td><td>1.07</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <details class="defs">
-          <summary>What the metrics mean</summary>
-          <p><b>Pinch RMSE:</b> error of the four thumb-to-fingertip distances. <b>All-pairs RMSE:</b> error of all ten fingertip-to-fingertip distances. <b>Expressiveness:</b> overlap between the operator's and the robot's per-joint motion within each finger. <b>Grasp closure:</b> how far the robot's knuckles close, as a fraction of their range, when the operator closes the hand. <b>Lag behind the operator:</b> time shift at which the robot's finger motion best matches the operator's. <b>Lag at matched smoothness:</b> delay each method needs to be as smooth as the smoothest one. <b>Joints used in proportion:</b> effective number of joints the robot moves within a finger, relative to the operator.</p>
-        </details>
-      </article>
-
-      <article class="card card-wide">
         <h3>Object tracking in simulation</h3>
-        <p>With no operator in the loop to compensate, the robot hand follows the recorded hand path in a physics simulation and its fingers execute each retargeter's commands. GraphHands has the lowest tracking error at every spring strength, including no spring at all, also on the six objects not seen in training.</p>
+        <p>This test removes operator bias: for each object, all four retargeters get the same input, a single glove recording of a human hand, so no operator can adapt to one method or compensate for another. The robot hand follows the recorded hand path in a physics simulation and its fingers execute each retargeter's commands. GraphHands has the lowest tracking error at every spring strength, including no spring at all, also on the six objects not seen in training.</p>
         <div class="simchart" id="simchart" aria-label="Object tracking error against spring strength for the four retargeters, over all 12 objects and over the 6 not seen in training. GraphHands is lowest throughout."></div>
         <img class="card-fig sim-fallback" src="static/images/fig_sim_tracking.png" width="1408" height="1237" loading="lazy"
              alt="Object tracking error against spring strength for the four retargeters, over all 12 objects and over the 6 not seen in training. GraphHands is lowest throughout.">
+        <div class="simclips" id="simclips">
+          <h4 class="sim-title">Three of these runs, without a spring</h4>
+          <figure class="simclip">
+            <div class="simclip-frame">
+              <video data-clip="tape" src="static/videos/sim/tape_wide.mp4" muted playsinline loop controls preload="metadata"
+                     aria-label="A roll of tape. Side by side: the recorded human video, then the simulated robot hand driven by GraphHands, Opt-tuned, AnyTeleop and GeoRT. Only GraphHands lifts it."></video>
+              <div class="simclip-grid" aria-hidden="true">
+                <span><b>Human video</b></span>
+                <span><b><i class="dot" style="--c: var(--m-graphhands)"></i>GraphHands</b></span>
+                <span><b><i class="dot" style="--c: var(--m-opt_tuned)"></i>Opt-tuned</b></span>
+                <span><b><i class="dot" style="--c: var(--m-anyteleop)"></i>AnyTeleop</b></span>
+                <span><b><i class="dot" style="--c: var(--m-geort)"></i>GeoRT</b></span>
+              </div>
+            </div>
+            <figcaption><b>Roll of tape</b>, not seen in training. GraphHands lifts it and holds it for over two seconds. The other three never get it off the table.</figcaption>
+          </figure>
+          <figure class="simclip">
+            <div class="simclip-frame">
+              <video data-clip="wooden_cube" src="static/videos/sim/wooden_cube_wide.mp4" muted playsinline loop controls preload="metadata"
+                     aria-label="A wooden cube. Side by side: the recorded human video, then the simulated robot hand driven by GraphHands, Opt-tuned, AnyTeleop and GeoRT. Only GraphHands keeps hold of it."></video>
+              <div class="simclip-grid" aria-hidden="true">
+                <span><b>Human video</b></span>
+                <span><b><i class="dot" style="--c: var(--m-graphhands)"></i>GraphHands</b></span>
+                <span><b><i class="dot" style="--c: var(--m-opt_tuned)"></i>Opt-tuned</b></span>
+                <span><b><i class="dot" style="--c: var(--m-anyteleop)"></i>AnyTeleop</b></span>
+                <span><b><i class="dot" style="--c: var(--m-geort)"></i>GeoRT</b></span>
+              </div>
+            </div>
+            <figcaption><b>Wooden cube</b>, not seen in training. GraphHands carries it along the whole path. With the other three it falls back onto the table.</figcaption>
+          </figure>
+          <figure class="simclip">
+            <div class="simclip-frame">
+              <video data-clip="banana" src="static/videos/sim/banana_wide.mp4" muted playsinline loop controls preload="metadata"
+                     aria-label="A banana. Side by side: the recorded human video, then the simulated robot hand driven by GraphHands, Opt-tuned, AnyTeleop and GeoRT. GraphHands holds it most firmly."></video>
+              <div class="simclip-grid" aria-hidden="true">
+                <span><b>Human video</b></span>
+                <span><b><i class="dot" style="--c: var(--m-graphhands)"></i>GraphHands</b></span>
+                <span><b><i class="dot" style="--c: var(--m-opt_tuned)"></i>Opt-tuned</b></span>
+                <span><b><i class="dot" style="--c: var(--m-anyteleop)"></i>AnyTeleop</b></span>
+                <span><b><i class="dot" style="--c: var(--m-geort)"></i>GeoRT</b></span>
+              </div>
+            </div>
+            <figcaption><b>Banana</b>, seen in training. GraphHands keeps it firmly in its grasp. It slips in Opt-tuned's hand, AnyTeleop drops it and GeoRT never lifts it.</figcaption>
+          </figure>
+          <p class="fineprint">The replay is open loop: there is no operator to see a slip and correct it, so small errors add up quickly and a dropped object stays dropped. These are excerpts from single runs, picked where the difference is clearest; the chart gives the averages over all objects and runs.</p>
+        </div>
       </article>
 
-      <article class="card card-wide card-split">
-        <div>
-        <h3>Blind teleoperation study <span class="tag">preliminary</span></h3>
-        <p>Five teleoperators compared the four retargeters in pairs on four pick-up and grasping tasks not seen in training, without knowing which was running: two semifinals, then a final between the winners.</p>
-        <p class="fineprint">Preference score: Bradley–Terry strength fitted to all 60 pairwise choices; brackets are 95 % bootstrap intervals over teleoperators. With only five teleoperators the intervals of GraphHands and Opt-tuned overlap, so this result is preliminary.</p>
+      <article class="card card-split">
+        <div class="card-text">
+          <h3>Real-world replay, scored blind</h3>
+          <p>This benchmark also removes operator bias, here on the real robot: ten recorded glove trajectories per task are replayed on the robot once per retargeter, so all four receive exactly the same input. Each run is scored by a person who does not know which retargeter is running.</p>
         </div>
-        <div class="scroll-x">
-          <table class="data">
-            <thead><tr><th></th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
-            <tbody>
-              <tr><td>Chosen favourite (of 20) ↑</td><td class="m-gh"><b>8</b></td><td>6</td><td>3</td><td>3</td></tr>
-              <tr><td>Preference score ↑</td><td class="m-gh"><b>0.36</b><small>[0.19, 0.65]</small></td><td>0.30<small>[0.14, 0.55]</small></td><td>0.15<small>[0.04, 0.29]</small></td><td>0.18<small>[0.11, 0.24]</small></td></tr>
-              <tr><td>P(ranked first) ↑</td><td class="m-gh"><b>0.62</b></td><td>0.36</td><td>0.03</td><td>0.00</td></tr>
-            </tbody>
-          </table>
+        <figure class="card-visual">
+          <video id="replay-demo" src="static/videos/replay_demo.mp4" muted playsinline loop controls preload="metadata"
+                 aria-label="The robot hand closes around a soft toy, lifts it, sets it down and opens again, while a screen beside it shows the recorded hand motion it is following."></video>
+          <figcaption>One replay, here of the soft-toy grasp: the recorded glove motion plays on the screen and the robot hand follows it. Nobody is operating the robot.</figcaption>
+        </figure>
+        <div class="card-data">
+          <div class="scroll-x">
+            <table class="data">
+              <thead><tr><th>Successful runs of 10</th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
+              <tbody>
+                <tr><td>Pinch, narrow cylinder</td><td class="m-gh"><b>9</b></td><td><b>9</b></td><td>0</td><td><b>9</b></td></tr>
+                <tr><td>Pinch, wide cylinder</td><td class="m-gh"><b>9</b></td><td>6</td><td>6</td><td>6</td></tr>
+                <tr><td>Pinch, small cube</td><td class="m-gh"><b>10</b></td><td>6</td><td>0</td><td>9</td></tr>
+                <tr><td>Grasp, tennis ball</td><td class="m-gh"><b>9</b></td><td>8</td><td>5</td><td>5</td></tr>
+                <tr><td>Grasp, cube</td><td class="m-gh">9</td><td><b>10</b></td><td>6</td><td>8</td></tr>
+                <tr><td>Grasp, soft toy</td><td class="m-gh"><b>10</b></td><td>9</td><td><b>10</b></td><td><b>10</b></td></tr>
+              </tbody>
+              <tfoot>
+                <tr><td>Total (of 60)</td><td class="m-gh"><b>56</b></td><td>48</td><td>27</td><td>47</td></tr>
+                <tr><td>Success rate</td><td class="m-gh"><b>93 %</b></td><td>80 %</td><td>45 %</td><td>78 %</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-split card-nofig">
+        <div class="card-text">
+          <h3>Blind teleoperation study <span class="tag">preliminary</span></h3>
+          <p>Five teleoperators compared the four retargeters in pairs on four pick-up and grasping tasks not seen in training, without knowing which was running: two semifinals, then a final between the winners.</p>
+          <p class="fineprint">Preference score: Bradley–Terry strength fitted to all 60 pairwise choices; brackets are 95 % bootstrap intervals over teleoperators. With only five teleoperators the intervals of GraphHands and Opt-tuned overlap, so this result is preliminary.</p>
+        </div>
+        <div class="card-data">
+          <div class="scroll-x">
+            <table class="data">
+              <thead><tr><th></th><th class="m-gh">Graph<wbr>Hands</th><th>Opt-<wbr>tuned</th><th>Any<wbr>Teleop</th><th>GeoRT</th></tr></thead>
+              <tbody>
+                <tr><td>Chosen favourite (of 20) ↑</td><td class="m-gh"><b>8</b></td><td>6</td><td>3</td><td>3</td></tr>
+                <tr><td>Preference score ↑</td><td class="m-gh"><b>0.36</b><small>[0.19, 0.65]</small></td><td>0.30<small>[0.14, 0.55]</small></td><td>0.15<small>[0.04, 0.29]</small></td><td>0.18<small>[0.11, 0.24]</small></td></tr>
+                <tr><td>P(ranked first) ↑</td><td class="m-gh"><b>0.62</b></td><td>0.36</td><td>0.03</td><td>0.00</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </article>
     </div>
